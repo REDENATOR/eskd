@@ -156,6 +156,7 @@ def analyze_drawing(
     image_path: str,
     model_name: str = DEFAULT_MODEL,
     progress_cb: Optional[Callable[[float, str], None]] = None,
+    part_type: str = "Авто / Любая",
 ) -> pd.DataFrame:
     ensure_ollama_ready(model_name=model_name, progress_cb=progress_cb)
 
@@ -164,7 +165,7 @@ def analyze_drawing(
 
     img_bytes = prepare_image(image_path, MAX_IMAGE_SIDE)
 
-    learning_ctx = build_learning_context(max_examples=3)
+    learning_ctx = build_learning_context(part_type=part_type, max_examples=3)
     prompt = (
         "Ты инженер-технолог по ЕСКД. Внимательно изучи чертеж детали и перечисли РАЗНЫЕ "
         "основные конструктивные элементы (от 5 до 14 штук). "
