@@ -3,6 +3,7 @@ import os
 import shutil
 import sqlite3
 import tempfile
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -37,13 +38,17 @@ DEFAULT_RULES = [
 ]
 
 
-def _get_conn() -> sqlite3.Connection:
+@contextmanager
+def _get_conn():
     KB_DIR.mkdir(parents=True, exist_ok=True)
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_FILE)
     conn.row_factory = sqlite3.Row
-    _init_db(conn)
-    return conn
+    try:
+        _init_db(conn)
+        yield conn
+    finally:
+        conn.close()
 
 
 def _init_db(conn: sqlite3.Connection) -> None:
